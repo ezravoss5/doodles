@@ -14,7 +14,7 @@ Working notes for Claude. Read this at the start of every session in this repo, 
   there, and never write to its database.** All dashboard code is committed here, in `doodles`.
 - Columns: company name, site, connected sites (from site-forge), referrer (a name, typed in by the team; added 2026-12-18), referral % (typed in by the team), processing fee % standard + other (typed), processing total (standard + other, computed), total fee % (referral + processing, computed, far right).
 - Rows: only merchants that have connected sites (owner, 2026-12-18). No Live/All toggle.
-- Referrer and referral % save on their own as soon as it is typed. No Save button. No edit locking.
+- Referrer and referral % save on their own as soon as it is typed. No Save button. Editing is locked by default (owner, 2026-12-18): view with `REFERRAL_PASSCODE`, then "Unlock editing" with `EDIT_PASSCODE` (falls back to the view passcode while unset); unlock lasts 12 hours.
 - The whole site sits behind a team passcode (`REFERRAL_PASSCODE`).
 - Hosting: Cloudflare Worker `referral-dashboard` + D1 `referral-dashboard`. Never Netlify.
 - Look: embossed / neumorphic, darker masculine base (charcoal, slate, gunmetal), teal and orange accents.
@@ -53,6 +53,7 @@ Defaults by task:
 - 2026-12-18: Referral dashboard reads site-forge's live D1 `portfolio-dashboard` (read-only binding `SRC`) and keeps fees in its own D1 `referral-dashboard`, keyed by the portfolio row id.
 
 ## Progress log
+- 2026-12-18, done: Edit lock. Page is view-only until "Unlock editing" (edit passcode, 12h cookie); the API refuses writes without it. Header button renamed "Sign out". Deployed and checked live. Waiting on the owner: separate edit passcode or the same one.
 - 2026-12-18, done: Added processing fee columns (Standard, Other, computed Total under a "Processing fee %" group header) and a far-right Total fee % (referral + processing). Renamed the page to "Processing admin". Stored in `fees.proc_std` / `fees.proc_other`. Deployed and checked live.
 - 2026-12-18, done: Owner decided to show only merchants with connected sites; removed the Live/Connected/All toggle (filter is in worker.js). Deployed.
 - 2026-12-18, done: Added a "Connected" filter (Live / Connected / All): shows only merchants with connected sites. Deployed.

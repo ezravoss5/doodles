@@ -4,6 +4,7 @@
 import APP from "./index.html";
 
 const COOKIE = "rv";
+const EDIT_COOKIE = "re";
 const enc = new TextEncoder();
 
 function json(data, status = 200) {
@@ -45,6 +46,16 @@ async function authed(req, env) {
   const m = new RegExp(`(?:^|;\\s*)${COOKIE}=([0-9a-f]{64})`).exec(req.headers.get("cookie") ?? "");
   if (!m) return false;
   return sameText(env, m[1], await hmac(env, "view"));
+}
+
+// Editing needs its own unlock. EDIT_PASSCODE if set, otherwise the view passcode.
+function editPass(env) { return env.EDIT_PASSCODE || env.REFERRAL_PASSCODE || ""; }
+async function editToken(env) { return hmac(env, "edit:" + editPass(env)); }
+async function canEdit(req, env) {
+  if (!editPass(env)) return false;
+  const m = new RegExp(`(?:^|;\\s*)${EDIT_COOKIE}=([0-9a-f]{64})`).exec(req.headers.get("cookie") ?? "");
+  if (!m) return false;
+  return sameText(env, m[1], await editToken(env));
 }
 
 function gatePage(msg = "") {
@@ -136,7 +147,10 @@ export default {
     }
 
     if (path === "/lock" && req.method === "POST") {
-      return new Response(null, { status: 303, headers: { location: "/", "set-cookie": `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax` } });
+      const h = new Headers({ location: "/" });
+      h.append("set-cookie", `${COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`);
+      h.append("set-cookie", `${EDIT_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict`);
+      return new Response(null, { status: 303, headers: h });
     }
 
     const ok = await authed(req, env);
@@ -145,11 +159,35 @@ export default {
       if (!ok) return json({ error: "locked" }, 401);
 
       if (path === "/api/rows" && req.method === "GET") {
-        return json({ rows: await listRows(env) });
+        return json({ rows: await listRows(env), canEdit: await canEdit(req, env) });
+      }
+
+      const sameOrigin = !req.headers.get("origin") || req.headers.get("origin") === url.origin;
+
+      if (path === "/api/edit/unlock" && req.method === "POST") {
+        if (!sameOrigin) return json({ error: "bad origin" }, 403);
+        let body = {};
+        try { body = await req.json(); } catch {}
+        const given = String(body.passcode ?? "").slice(0, 200);
+        if (!given || !(await sameText(env, given, editPass(env)))) {
+          await new Promise((r) => setTimeout(r, 600));
+          return json({ error: "That edit passcode didn't work." }, 401);
+        }
+        // Editing stays unlocked for 12 hours, then locks itself.
+        return new Response(JSON.stringify({ canEdit: true }), {
+          headers: { "content-type": "application/json", "set-cookie": `${EDIT_COOKIE}=${await editToken(env)}; Path=/; Max-Age=43200; HttpOnly; Secure; SameSite=Strict` },
+        });
+      }
+
+      if (path === "/api/edit/lock" && req.method === "POST") {
+        return new Response(JSON.stringify({ canEdit: false }), {
+          headers: { "content-type": "application/json", "set-cookie": `${EDIT_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict` },
+        });
       }
 
       const m = /^\/api\/fees\/([A-Za-z0-9_-]{1,64})$/.exec(path);
       if (m && req.method === "PUT") {
+        if (!(await canEdit(req, env))) return json({ error: "Editing is locked. Unlock editing first." }, 403);
         // Same-origin writes only.
         const origin = req.headers.get("origin");
         if (origin && origin !== url.origin) return json({ error: "bad origin" }, 403);

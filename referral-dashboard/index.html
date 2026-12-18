@@ -108,6 +108,28 @@ th.grand,td.grand{border-left:2px solid var(--groove);background:rgba(53,194,180
 .fee.err .msg{color:var(--orange)}
 .fee .tip{position:absolute;left:0;top:100%;margin-top:6px;font-size:13px;color:var(--orange);white-space:nowrap}
 
+.editbtn{height:46px;padding:0 20px;border:0;border-radius:12px;background:var(--teal);color:var(--teal-ink);font:600 15px var(--head);letter-spacing:.02em;box-shadow:var(--raise-sm);cursor:pointer}
+.editbtn:active{box-shadow:inset 3px 3px 8px rgba(0,0,0,.35)}
+.editbtn.on{background:var(--base);color:var(--ink)}
+.mode{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:var(--mute)}
+.mode::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--slate)}
+.mode.on{color:var(--ink)}
+.mode.on::before{background:var(--teal);box-shadow:0 0 8px var(--teal)}
+body.locked tbody .well{box-shadow:inset 2px 2px 5px var(--lo),inset -2px -2px 5px var(--hi)}
+body.locked tbody .well input{cursor:pointer;color:var(--mute)}
+body.locked tbody .led{visibility:hidden}
+dialog{border:0;padding:0;border-radius:22px;background:var(--base);color:var(--ink);box-shadow:10px 10px 30px rgba(0,0,0,.5),-6px -6px 18px var(--hi);width:min(400px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(12,14,16,.6)}
+dialog form{padding:30px 28px}
+dialog h2{font:600 24px/1.2 var(--head);margin:0 0 6px}
+dialog p{margin:0 0 18px;color:var(--mute)}
+dialog .derr{color:var(--orange);margin:-6px 0 14px}
+dialog .derr:empty{display:none}
+dialog input{width:100%;height:52px;border:0;border-radius:14px;padding:0 18px;font:inherit;font-size:17px;color:var(--ink);background:var(--base);box-shadow:var(--inset)}
+.dact{display:flex;gap:12px;justify-content:flex-end;margin-top:20px}
+.dact button{height:46px;padding:0 20px;border:0;border-radius:12px;font:600 15px var(--head);cursor:pointer;background:var(--base);color:var(--mute);box-shadow:var(--raise-sm)}
+.dact .go{background:var(--teal);color:var(--teal-ink)}
+.dact button:disabled{opacity:.6;cursor:wait}
 .empty{padding:48px 20px;text-align:center;color:var(--mute)}
 .foot{margin-top:22px;color:var(--slate);font-size:14px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:12px 18px;border-radius:12px;background:var(--base);box-shadow:var(--raise);color:var(--orange);font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -139,20 +161,22 @@ th.grand,td.grand{border-left:2px solid var(--groove);background:rgba(53,194,180
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
-<body>
+<body class="locked">
 <div class="wrap">
   <header>
     <div>
       <h1>Processing admin</h1>
-      <p class="sub">Referral and processing fees for every merchant with connected sites. Type in any box and it saves on its own. Total fee is referral plus processing.</p>
+      <p class="sub">Referral and processing fees for every merchant with connected sites. Unlock editing, then type in any box and it saves on its own. Total fee is referral plus processing.</p>
     </div>
-    <form method="post" action="/lock"><button class="lock">Lock</button></form>
+    <form method="post" action="/lock"><button class="lock">Sign out</button></form>
   </header>
 
   <section class="bar" aria-label="Search and progress">
     <div class="tools">
       <label class="sr" for="q">Search merchants</label>
       <input id="q" class="search" type="search" placeholder="Search company, site or referrer" autocomplete="off">
+      <button type="button" id="editBtn" class="editbtn">Unlock editing</button>
+      <span id="mode" class="mode" aria-live="polite">View only</span>
     </div>
     <div class="gauge" aria-live="polite">
       <p id="gtext">Loading merchants…</p>
@@ -185,10 +209,19 @@ th.grand,td.grand{border-left:2px solid var(--groove);background:rgba(53,194,180
   <p class="foot">A merchant shows up here once it has a connected site in the site portfolio dashboard. Edit company names, sites and connected sites there; changes appear here on the next refresh.</p>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<dialog id="unlock" aria-labelledby="uh">
+  <form id="uform">
+    <h2 id="uh">Unlock editing</h2>
+    <p>Enter the edit passcode to change referrers and fees. Editing locks again after 12 hours, or when you press Lock editing.</p>
+    <p class="derr" id="uerr" role="alert"></p>
+    <input type="password" id="upass" autocomplete="current-password" placeholder="Edit passcode" aria-label="Edit passcode" required>
+    <div class="dact"><button type="button" class="ghost" id="ucancel">Cancel</button><button type="submit" class="go" id="ugo">Unlock</button></div>
+  </form>
+</dialog>
 
 <script>
 (function(){
-  var ROWS=[], SORT="", DIR=1, Q="";
+  var CAN=false, ROWS=[], SORT="", DIR=1, Q="";
   var tbody=document.getElementById("rows");
   var timers={}, pending={};
 
@@ -321,6 +354,7 @@ th.grand,td.grand{border-left:2px solid var(--groove);background:rgba(53,194,180
   function clean(field,v){return field==="referrer"?v.replace(/\s+/g," ").trim():valid(v)}
 
   function queue(r,field,inp,box,msg,delay){
+    if(!CAN) return;
     var k=r.id+":"+field;
     clearTimeout(timers[k]);
     pending[k]=inp.value;
@@ -336,6 +370,7 @@ th.grand,td.grand{border-left:2px solid var(--groove);background:rgba(53,194,180
     fetch("/api/fees/"+encodeURIComponent(r.id),{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify(body),credentials:"same-origin"})
       .then(function(res){
         if(res.status===401){location.reload();throw new Error("locked")}
+        if(res.status===403){setMode(false)}
         return res.json().then(function(d){if(!res.ok)throw new Error(d.error||"Not saved");return d});
       })
       .then(function(d){
@@ -352,6 +387,33 @@ th.grand,td.grand{border-left:2px solid var(--groove);background:rgba(53,194,180
       });
   }
 
+  function setMode(c){
+    CAN=!!c;
+    document.body.classList.toggle("locked",!CAN);
+    tbody.querySelectorAll("input").forEach(function(i){i.readOnly=!CAN});
+    var b=document.getElementById("editBtn"),m=document.getElementById("mode");
+    b.textContent=CAN?"Lock editing":"Unlock editing";b.classList.toggle("on",CAN);
+    m.textContent=CAN?"Editing":"View only";m.classList.toggle("on",CAN);
+  }
+
+  var dlg=document.getElementById("unlock"), upass=document.getElementById("upass"), uerr=document.getElementById("uerr"), ugo=document.getElementById("ugo");
+  function openUnlock(){uerr.textContent="";upass.value="";dlg.showModal();upass.focus()}
+  document.getElementById("ucancel").addEventListener("click",function(){dlg.close()});
+  document.getElementById("uform").addEventListener("submit",function(e){
+    e.preventDefault();ugo.disabled=true;uerr.textContent="";
+    fetch("/api/edit/unlock",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({passcode:upass.value}),credentials:"same-origin"})
+      .then(function(res){return res.json().then(function(d){if(!res.ok)throw new Error(d.error||"Couldn't unlock editing.");return d})})
+      .then(function(){setMode(true);dlg.close()})
+      .catch(function(e){uerr.textContent=e.message==="Failed to fetch"?"Couldn't reach the server. Check your connection and try again.":e.message;upass.select()})
+      .then(function(){ugo.disabled=false});
+  });
+  document.getElementById("editBtn").addEventListener("click",function(){
+    if(!CAN){openUnlock();return}
+    fetch("/api/edit/lock",{method:"POST",credentials:"same-origin"}).then(function(){setMode(false)});
+  });
+  // Tapping a locked box offers to unlock.
+  tbody.addEventListener("click",function(e){if(!CAN&&e.target.tagName==="INPUT")openUnlock()});
+
   function load(quiet){
     return fetch("/api/rows",{credentials:"same-origin",cache:"no-store"})
       .then(function(res){if(res.status===401){location.reload();throw new Error("locked")}if(!res.ok)throw new Error("load");return res.json()})
@@ -359,9 +421,10 @@ th.grand,td.grand{border-left:2px solid var(--groove);background:rgba(53,194,180
         // Don't redraw under someone who is typing.
         var a=document.activeElement;
         ROWS=d.rows;
+        CAN=!!d.canEdit;
         if(quiet && a && a.tagName==="INPUT" && tbody.contains(a)) {gauge();return}
         if(quiet && Object.keys(timers).some(function(k){return timers[k]})) return;
-        render();
+        render();setMode(CAN);
       })
       .catch(function(e){if(e.message!=="locked"&&!quiet){document.getElementById("gtext").textContent="Couldn't load merchants. Refresh the page to try again."}});
   }
