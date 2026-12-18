@@ -141,6 +141,7 @@ col.c-ref{width:270px}
       <input id="q" class="search" type="search" placeholder="Search company, site or referrer" autocomplete="off">
       <div class="seg" role="group" aria-label="Which sites to show">
         <button type="button" data-f="live" aria-pressed="true">Live</button>
+        <button type="button" data-f="connected" aria-pressed="false" title="Only merchants with connected sites">Connected</button>
         <button type="button" data-f="all" aria-pressed="false">All</button>
       </div>
     </div>
@@ -181,7 +182,7 @@ col.c-ref{width:270px}
   function visible(){
     var q=Q.toLowerCase();
     return ROWS.filter(function(r){
-      if(FILTER==="live" && r.status!=="Live") return false;
+      if(!inFilter(r)) return false;
       if(!q) return true;
       return (r.company+" "+r.merchant+" "+r.site+" "+r.connected+" "+(r.referrer||"")).toLowerCase().indexOf(q)>-1;
     }).sort(function(a,b){
@@ -197,11 +198,17 @@ col.c-ref{width:270px}
     });
   }
 
+  function inFilter(r){
+    if(FILTER==="live") return r.status==="Live";
+    if(FILTER==="connected") return list(r.connected).length>0;
+    return true;
+  }
+
   function gauge(){
-    var pool=ROWS.filter(function(r){return FILTER==="all"||r.status==="Live"});
+    var pool=ROWS.filter(inFilter);
     var set=pool.filter(function(r){return r.pct!==""});
     var avg=set.length?set.reduce(function(s,r){return s+(+r.pct)},0)/set.length:0;
-    var label=FILTER==="live"?"live merchants":"merchants";
+    var label=FILTER==="live"?"live merchants":FILTER==="connected"?"merchants with connected sites":"merchants";
     document.getElementById("gtext").innerHTML="<b>"+set.length+"</b> of <b>"+pool.length+"</b> "+label+" have a fee"+(set.length?". Average <b>"+(Math.round(avg*100)/100)+"%</b>":"");
     document.getElementById("gfill").style.width=(pool.length?set.length/pool.length*100:0)+"%";
   }
@@ -210,7 +217,7 @@ col.c-ref{width:270px}
     var rows=visible();
     tbody.textContent="";
     if(!rows.length){
-      var tr=el("tr"),td=el("td","empty",Q?"No merchants match \u201c"+Q+"\u201d. Try a company or domain name.":"No merchants to show yet.");
+      var tr=el("tr"),td=el("td","empty",Q?"No merchants match \u201c"+Q+"\u201d. Try a company or domain name.":(FILTER==="connected"?"No merchants have connected sites yet. Add them in the site portfolio dashboard.":"No merchants to show yet."));
       td.colSpan=5;tr.appendChild(td);tbody.appendChild(tr);gauge();return;
     }
     rows.forEach(function(r){
