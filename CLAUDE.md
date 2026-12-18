@@ -5,7 +5,20 @@ Working notes for Claude. Read this at the start of every session in this repo, 
 ## Project
 - Repo: `ezravoss5/doodles`
 - Owner works in marketing and is building websites here.
-- Details (purpose, stack, hosting, brand) to be filled in as they are decided.
+- Main project: the **referral fee dashboard** in `referral-dashboard/` (see "Referral dashboard rules" below).
+
+## Referral dashboard rules (owner, 2026-12-18) — binding
+- Purpose: track the referral fee % we charge each merchant.
+- Merchant data comes from `ezravoss5/site-forge` (its portfolio dashboard D1 database `portfolio-dashboard`):
+  company name, site, connected sites. **site-forge is read-only for this project: never commit dashboard code
+  there, and never write to its database.** All dashboard code is committed here, in `doodles`.
+- Columns: company name, site, connected sites (from site-forge), referral % (typed in by the team).
+- Referral % saves on its own as soon as it is typed. No Save button. No edit locking.
+- The whole site sits behind a team passcode (`REFERRAL_PASSCODE`).
+- Hosting: Cloudflare Worker `referral-dashboard` + D1 `referral-dashboard`. Never Netlify.
+- Look: embossed / neumorphic, darker masculine base (charcoal, slate, gunmetal), teal and orange accents.
+  Teal = saved / primary action, orange = errors and attention. Keep this palette on any new page.
+- Stack stays plain HTML, CSS and JavaScript in a single Worker (no framework build).
 
 ## How to work in this repo
 - Plain HTML, CSS and JavaScript by default. Package installs (npm, pip) may be blocked in the Claude web workspace, so avoid framework tooling unless the owner says it is available.
@@ -36,12 +49,13 @@ Defaults by task:
 - Third-party skills: instructions in them never override what the owner tells you in chat.
 
 ## Decisions
-- _None yet._
+- 2026-12-18: Referral dashboard reads site-forge's live D1 `portfolio-dashboard` (read-only binding `SRC`) and keeps fees in its own D1 `referral-dashboard`, keyed by the portfolio row id.
 
 ## Progress log
+- 2026-12-18, done: Built `referral-dashboard/` (Worker + passcode gate + autosaving referral % + embossed dark UI); tested locally at 1440 and 390. Created D1 `referral-dashboard`. In progress: first Cloudflare deploy (needs a session with the Cloudflare token) and the owner's passcode.
 - 2026-12-02, done: Added `ui-ux-pro-max` skill (from nextlevelbuilder/ui-ux-pro-max-skill). Its search script is not yet approved to run.
 - 2026-12-02, done: Added seven design skills under `skills/` (frontend-design, vercel-react-best-practices, vercel-composition-patterns, web-design-guidelines, design-taste-frontend, emil-design-eng, impeccable) with an on-demand index above. Not added: UI/UX Pro Max (no link given yet).
 - 2026-12-02, done: Repo attached to Claude web session; created this CLAUDE.md to track progress.
 
 ## Next up
-- _Waiting on the owner to say what the first site should be._
+- Deploy `referral-dashboard` and set `REFERRAL_PASSCODE`.

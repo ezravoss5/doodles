@@ -1,0 +1,14 @@
+{
+  "name": "referral-dashboard",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  // Keeps the REFERRAL_PASSCODE variable when redeploying.
+  "keep_vars": true,
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  "d1_databases": [
+    // Referral % values typed in by the team. Owned by this dashboard.
+    { "binding": "DB", "database_name": "referral-dashboard", "database_id": "29928dbe-8a70-4ebd-9a2e-a7dd18ee9b95" },
+    // site-forge portfolio dashboard data (company, site, connected sites). READ ONLY: this worker only SELECTs from it.
+    { "binding": "SRC", "database_name": "portfolio-dashboard", "database_id": "50845241-c002-4587-b205-21588308f78e" }
+  ]
+}

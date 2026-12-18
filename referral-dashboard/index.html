@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Referral fees</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Saira+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --base:#2b3036;      /* charcoal surface */
+  --hi:#373d44;        /* light edge of the emboss */
+  --lo:#1d2024;        /* dark edge of the emboss */
+  --groove:#24282d;
+  --ink:#dfe5ea;
+  --mute:#96a1ab;
+  --slate:#5d6873;
+  --teal:#35c2b4;
+  --teal-ink:#10201f;
+  --orange:#f2913d;
+  --raise:8px 8px 18px var(--lo),-8px -8px 18px var(--hi);
+  --raise-sm:4px 4px 9px var(--lo),-4px -4px 9px var(--hi);
+  --inset:inset 4px 4px 9px var(--lo),inset -4px -4px 9px var(--hi);
+  --head:"Saira Semi Condensed",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 64px}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Header */
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px;margin-bottom:26px}
+h1{font:600 34px/1.1 var(--head);margin:0;letter-spacing:.01em}
+.sub{margin:6px 0 0;color:var(--mute);max-width:56ch}
+.lock{height:44px;padding:0 20px;border:0;border-radius:12px;background:var(--base);color:var(--mute);font:500 15px var(--head);letter-spacing:.02em;box-shadow:var(--raise-sm);cursor:pointer}
+.lock:hover{color:var(--ink)}
+.lock:active{box-shadow:var(--inset)}
+
+/* Toolbar */
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 22px;align-items:center;padding:20px 22px;border-radius:20px;box-shadow:var(--raise);margin-bottom:28px}
+.tools{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.search{flex:1 1 240px;max-width:380px;height:46px;border:0;border-radius:12px;padding:0 16px;background:var(--base);color:var(--ink);font:inherit;box-shadow:var(--inset)}
+.search::placeholder{color:var(--slate)}
+.seg{display:inline-flex;padding:5px;border-radius:14px;box-shadow:var(--inset)}
+.seg button{height:36px;min-width:64px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:var(--mute);font:500 15px var(--head);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--base);color:var(--ink);box-shadow:var(--raise-sm)}
+.gauge{min-width:250px}
+.gauge p{margin:0 0 8px;color:var(--mute);font-size:15px;font-variant-numeric:tabular-nums}
+.gauge b{color:var(--ink);font-weight:600}
+.track{height:12px;border-radius:8px;box-shadow:var(--inset);padding:3px}
+.fill{height:100%;width:0;border-radius:6px;background:var(--teal);transition:width .5s cubic-bezier(.2,.7,.2,1)}
+
+/* Table */
+.panel{border-radius:22px;box-shadow:var(--raise);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead th{text-align:left;padding:18px 20px 14px;font:500 14px var(--head);letter-spacing:.03em;color:var(--mute);border-bottom:2px solid var(--groove)}
+th button{all:unset;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+th button:focus-visible{outline:2px solid var(--orange);outline-offset:3px;border-radius:4px}
+th button[data-dir]::after{content:"";border:5px solid transparent;border-top-color:currentColor;margin-top:5px}
+th button[data-dir="-1"]::after{border-top-color:transparent;border-bottom-color:currentColor;margin:-5px 0 0}
+th button[data-dir]{color:var(--ink)}
+tbody td{padding:14px 20px;border-bottom:1px solid var(--groove);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+.company{font-weight:600}
+.none{color:var(--slate);font-weight:400;font-style:italic}
+.merchant{display:block;font-weight:500}
+.domain{font-size:14px;word-break:break-all}
+.status{display:inline-block;margin-left:8px;font-size:13px;color:var(--orange);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:14px;box-shadow:var(--raise-sm)}
+col.c-fee{width:190px}
+
+/* Referral % well: the one place the team types */
+.fee{position:relative;display:flex;align-items:center;gap:12px}
+.well{position:relative;display:flex;align-items:center;width:120px;height:46px;border-radius:12px;box-shadow:var(--inset);transition:box-shadow .2s}
+.well input{width:100%;height:100%;border:0;background:transparent;color:var(--ink);font:600 19px var(--head);font-variant-numeric:tabular-nums;text-align:right;padding:0 32px 0 12px;outline:none;-moz-appearance:textfield}
+.well input::-webkit-outer-spin-button,.well input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.well input::placeholder{color:var(--slate);font-weight:500}
+.well span{position:absolute;right:13px;color:var(--mute);font:500 16px var(--head);pointer-events:none}
+.well:focus-within{box-shadow:var(--inset),0 0 0 2px var(--teal)}
+.fee.err .well{box-shadow:var(--inset),0 0 0 2px var(--orange)}
+.led{width:10px;height:10px;border-radius:50%;background:var(--groove);box-shadow:inset 1px 1px 2px var(--lo),1px 1px 0 var(--hi);flex:none;transition:background .2s,box-shadow .2s}
+.fee.saving .led{background:var(--orange)}
+.fee.saved .led{background:var(--teal);box-shadow:0 0 8px var(--teal)}
+.fee.err .led{background:var(--orange);box-shadow:0 0 8px var(--orange)}
+.msg{font-size:13px;color:var(--mute);min-width:52px}
+.fee.err .msg{color:var(--orange)}
+.fee .tip{position:absolute;left:0;top:100%;margin-top:6px;font-size:13px;color:var(--orange);white-space:nowrap}
+
+.empty{padding:48px 20px;text-align:center;color:var(--mute)}
+.foot{margin-top:22px;color:var(--slate);font-size:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:12px 18px;border-radius:12px;background:var(--base);box-shadow:var(--raise);color:var(--orange);font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+
+/* Mobile: rows become embossed cards */
+@media (max-width:760px){
+  .wrap{padding:20px 16px 48px}
+  h1{font-size:28px}
+  .bar{grid-template-columns:1fr;padding:18px}
+  .search{max-width:none}
+  .gauge{min-width:0}
+  .panel{box-shadow:none;overflow:visible}
+  table,tbody,tr,td{display:block}
+  thead{display:none}
+  tbody tr{border-radius:18px;box-shadow:var(--raise);padding:16px 18px;margin-bottom:20px}
+  tbody td{border:0;padding:6px 0}
+  tbody td[data-l]::before{content:attr(data-l);display:block;font:500 13px var(--head);color:var(--mute);letter-spacing:.03em;margin-bottom:2px}
+  td.company{font-size:18px;padding-top:0}
+  .well{width:140px;height:50px}
+  .msg{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Referral fees</h1>
+      <p class="sub">Company, site and connected sites come from the site portfolio. Type a referral % in any row and it saves on its own.</p>
+    </div>
+    <form method="post" action="/lock"><button class="lock">Lock</button></form>
+  </header>
+
+  <section class="bar" aria-label="Filters and progress">
+    <div class="tools">
+      <label class="sr" for="q">Search merchants</label>
+      <input id="q" class="search" type="search" placeholder="Search company, site or connected site" autocomplete="off">
+      <div class="seg" role="group" aria-label="Which sites to show">
+        <button type="button" data-f="live" aria-pressed="true">Live</button>
+        <button type="button" data-f="all" aria-pressed="false">All</button>
+      </div>
+    </div>
+    <div class="gauge" aria-live="polite">
+      <p id="gtext">Loading merchants…</p>
+      <div class="track" aria-hidden="true"><div class="fill" id="gfill"></div></div>
+    </div>
+  </section>
+
+  <div class="panel">
+    <table>
+      <colgroup><col><col><col><col class="c-fee"></colgroup>
+      <thead><tr>
+        <th scope="col"><button type="button" data-sort="company">Company name</button></th>
+        <th scope="col"><button type="button" data-sort="site">Site</button></th>
+        <th scope="col"><button type="button" data-sort="connected">Connected sites</button></th>
+        <th scope="col"><button type="button" data-sort="pct">Referral %</button></th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <p class="foot">To change a company name, site or connected site, edit it in the site portfolio dashboard. It shows up here on the next refresh.</p>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  var ROWS=[], FILTER="live", SORT="", DIR=1, Q="";
+  var tbody=document.getElementById("rows");
+  var timers={}, pending={};
+
+  function el(tag, cls, text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+  function href(d){d=d.trim();return /^https?:\/\//i.test(d)?d:"https://"+d}
+  function list(s){return (s||"").split(/[,;\n]+/).map(function(x){return x.trim()}).filter(Boolean)}
+  function toast(t){var n=document.getElementById("toast");n.textContent=t;n.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){n.classList.remove("on")},3500)}
+
+  function visible(){
+    var q=Q.toLowerCase();
+    return ROWS.filter(function(r){
+      if(FILTER==="live" && r.status!=="Live") return false;
+      if(!q) return true;
+      return (r.company+" "+r.merchant+" "+r.site+" "+r.connected).toLowerCase().indexOf(q)>-1;
+    }).sort(function(a,b){
+      if(!SORT) return 0;
+      if(SORT==="pct"){
+        var x=a.pct===""?null:+a.pct, y=b.pct===""?null:+b.pct;
+        if(x===null&&y===null) return 0; if(x===null) return 1; if(y===null) return -1;
+        return (x-y)*DIR;
+      }
+      var k=SORT==="site"?"merchant":SORT, va=(a[k]||"").toLowerCase(), vb=(b[k]||"").toLowerCase();
+      if(!va&&vb) return 1; if(va&&!vb) return -1;
+      return va.localeCompare(vb)*DIR;
+    });
+  }
+
+  function gauge(){
+    var pool=ROWS.filter(function(r){return FILTER==="all"||r.status==="Live"});
+    var set=pool.filter(function(r){return r.pct!==""});
+    var avg=set.length?set.reduce(function(s,r){return s+(+r.pct)},0)/set.length:0;
+    var label=FILTER==="live"?"live merchants":"merchants";
+    document.getElementById("gtext").innerHTML="<b>"+set.length+"</b> of <b>"+pool.length+"</b> "+label+" have a fee"+(set.length?". Average <b>"+(Math.round(avg*100)/100)+"%</b>":"");
+    document.getElementById("gfill").style.width=(pool.length?set.length/pool.length*100:0)+"%";
+  }
+
+  function render(){
+    var rows=visible();
+    tbody.textContent="";
+    if(!rows.length){
+      var tr=el("tr"),td=el("td","empty",Q?"No merchants match \u201c"+Q+"\u201d. Try a company or domain name.":"No merchants to show yet.");
+      td.colSpan=4;tr.appendChild(td);tbody.appendChild(tr);gauge();return;
+    }
+    rows.forEach(function(r){
+      var tr=el("tr");
+      var c=el("td","company");
+      if(r.company) c.textContent=r.company; else c.appendChild(el("span","none","No company yet"));
+      tr.appendChild(c);
+
+      var s=el("td");s.dataset.l="Site";
+      var name=el("span","merchant",r.merchant||"Unnamed site");
+      if(r.status&&r.status!=="Live") name.appendChild(el("span","status",r.status));
+      s.appendChild(name);
+      if(r.site){var a=el("a","domain",r.site);a.href=href(r.site);a.target="_blank";a.rel="noopener";s.appendChild(a)}
+      tr.appendChild(s);
+
+      var cs=el("td");cs.dataset.l="Connected sites";
+      var items=list(r.connected);
+      if(items.length){var w=el("div","chips");items.forEach(function(d){var a=el("a","chip",d);a.href=href(d);a.target="_blank";a.rel="noopener";w.appendChild(a)});cs.appendChild(w)}
+      else cs.appendChild(el("span","none","None"));
+      tr.appendChild(cs);
+
+      var f=el("td");f.dataset.l="Referral %";
+      var box=el("div","fee"), well=el("label","well"), inp=el("input"), msg=el("span","msg");
+      inp.type="text";inp.inputMode="decimal";inp.placeholder="\u2013";inp.autocomplete="off";
+      inp.value=pending[r.id]!=null?pending[r.id]:r.pct;
+      inp.setAttribute("aria-label","Referral % for "+(r.company||r.merchant||r.site));
+      well.appendChild(inp);well.appendChild(el("span",null,"%"));
+      box.appendChild(well);box.appendChild(el("span","led"));box.appendChild(msg);
+      inp.addEventListener("input",function(){queue(r,inp,box,msg,600)});
+      inp.addEventListener("blur",function(){if(timers[r.id]){queue(r,inp,box,msg,0)}});
+      inp.addEventListener("keydown",function(e){if(e.key==="Enter"){inp.blur()}});
+      f.appendChild(box);tr.appendChild(f);
+      tbody.appendChild(tr);
+    });
+    gauge();
+  }
+
+  function valid(v){v=v.trim().replace(/%$/,"").trim();if(v==="")return "";if(!/^\d{1,3}(\.\d{1,2})?$/.test(v))return null;var n=+v;return n>100?null:String(n)}
+
+  function setState(box,msg,state,text){box.className="fee"+(state?" "+state:"");msg.textContent=text||""}
+
+  function queue(r,inp,box,msg,delay){
+    clearTimeout(timers[r.id]);
+    pending[r.id]=inp.value;
+    var v=valid(inp.value);
+    if(v===null){setState(box,msg,"err","0 to 100");timers[r.id]=null;return}
+    setState(box,msg,"saving","");
+    timers[r.id]=setTimeout(function(){timers[r.id]=null;save(r,v,inp,box,msg)},delay);
+  }
+
+  function save(r,v,inp,box,msg){
+    setState(box,msg,"saving","Saving");
+    fetch("/api/fees/"+encodeURIComponent(r.id),{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({pct:v}),credentials:"same-origin"})
+      .then(function(res){
+        if(res.status===401){location.reload();throw new Error("locked")}
+        return res.json().then(function(d){if(!res.ok)throw new Error(d.error||"Not saved");return d});
+      })
+      .then(function(d){
+        r.pct=d.pct;r.updated=d.updated;
+        if(pending[r.id]===inp.value) delete pending[r.id];
+        if(document.activeElement!==inp && valid(inp.value)===d.pct) inp.value=d.pct;
+        setState(box,msg,"saved","Saved");gauge();
+        setTimeout(function(){if(box.classList.contains("saved"))setState(box,msg,"","")},2200);
+      })
+      .catch(function(e){
+        if(e.message==="locked")return;
+        setState(box,msg,"err","Retry");
+        toast("Couldn't save the fee for "+(r.company||r.merchant)+". "+(e.message==="Failed to fetch"?"Check your connection; it will retry when you edit again.":e.message));
+      });
+  }
+
+  function load(quiet){
+    return fetch("/api/rows",{credentials:"same-origin",cache:"no-store"})
+      .then(function(res){if(res.status===401){location.reload();throw new Error("locked")}if(!res.ok)throw new Error("load");return res.json()})
+      .then(function(d){
+        // Don't redraw under someone who is typing.
+        var a=document.activeElement;
+        ROWS=d.rows;
+        if(quiet && a && a.tagName==="INPUT" && tbody.contains(a)) {gauge();return}
+        if(quiet && Object.keys(timers).some(function(k){return timers[k]})) return;
+        render();
+      })
+      .catch(function(e){if(e.message!=="locked"&&!quiet){document.getElementById("gtext").textContent="Couldn't load merchants. Refresh the page to try again."}});
+  }
+
+  document.getElementById("q").addEventListener("input",function(e){Q=e.target.value.trim();render()});
+  document.querySelectorAll(".seg button").forEach(function(b){b.addEventListener("click",function(){
+    FILTER=b.dataset.f;document.querySelectorAll(".seg button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});render();
+  })});
+  document.querySelectorAll("th button").forEach(function(b){b.addEventListener("click",function(){
+    if(SORT===b.dataset.sort){DIR=-DIR}else{SORT=b.dataset.sort;DIR=1}
+    document.querySelectorAll("th button").forEach(function(x){if(x===b)x.dataset.dir=DIR;else delete x.dataset.dir;x.closest("th").setAttribute("aria-sort",x===b?(DIR>0?"ascending":"descending"):"none")});
+    render();
+  })});
+
+  load(false);
+  // Pick up teammates' edits.
+  setInterval(function(){if(!document.hidden)load(true)},30000);
+})();
+</script>
+</body>
+</html>
