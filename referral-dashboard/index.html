@@ -59,11 +59,15 @@ h1{font:600 34px/1.1 var(--head);margin:0;letter-spacing:.01em}
 .panel{border-radius:22px;box-shadow:var(--raise);overflow:hidden}
 table{width:100%;border-collapse:collapse}
 thead th{text-align:left;padding:18px 20px 14px;font:500 14px var(--head);letter-spacing:.03em;color:var(--mute);border-bottom:2px solid var(--groove)}
-th button{all:unset;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+th button{all:unset;cursor:pointer;display:inline-flex;gap:8px;align-items:center;min-height:32px}
 th button:focus-visible{outline:2px solid var(--orange);outline-offset:3px;border-radius:4px}
-th button[data-dir]::after{content:"";border:5px solid transparent;border-top-color:currentColor;margin-top:5px}
-th button[data-dir="-1"]::after{border-top-color:transparent;border-bottom-color:currentColor;margin:-5px 0 0}
+th button::after{content:"";width:10px;height:14px;background:currentColor;opacity:.55;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M5 0l4 5H1zM5 14l4-5H1z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M5 0l4 5H1zM5 14l4-5H1z'/%3E%3C/svg%3E") center/contain no-repeat}
+th button:hover{color:var(--ink)}
+th button:hover::after{opacity:.9}
 th button[data-dir]{color:var(--ink)}
+th button[data-dir]::after{opacity:1;background:var(--teal)}
+th button[data-dir="-1"]::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M5 9.5l4-5H1z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M5 9.5l4-5H1z'/%3E%3C/svg%3E")}
+th button[data-dir="1"]::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M5 4.5l4 5H1z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M5 4.5l4 5H1z'/%3E%3C/svg%3E")}
 tbody td{padding:14px 20px;border-bottom:1px solid var(--groove);vertical-align:middle}
 tbody tr:last-child td{border-bottom:0}
 .company{font-weight:600}
@@ -150,11 +154,11 @@ col.c-ref{width:270px}
     <table>
       <colgroup><col><col><col><col class="c-ref"><col class="c-fee"></colgroup>
       <thead><tr>
-        <th scope="col"><button type="button" data-sort="company">Company name</button></th>
-        <th scope="col"><button type="button" data-sort="site">Site</button></th>
-        <th scope="col"><button type="button" data-sort="connected">Connected sites</button></th>
-        <th scope="col"><button type="button" data-sort="referrer">Referrer</button></th>
-        <th scope="col"><button type="button" data-sort="pct">Referral %</button></th>
+        <th scope="col"><button type="button" data-sort="company" title="Sort by company name">Company name</button></th>
+        <th scope="col"><button type="button" data-sort="site" title="Sort by site">Site</button></th>
+        <th scope="col"><button type="button" data-sort="connected" title="Sort by connected sites">Connected sites</button></th>
+        <th scope="col"><button type="button" data-sort="referrer" title="Sort by referrer">Referrer</button></th>
+        <th scope="col"><button type="button" data-sort="pct" title="Sort by referral %">Referral %</button></th>
       </tr></thead>
       <tbody id="rows"></tbody>
     </table>
