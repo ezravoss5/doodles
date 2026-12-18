@@ -52,10 +52,11 @@ Defaults by task:
 - 2026-12-18: Referral dashboard reads site-forge's live D1 `portfolio-dashboard` (read-only binding `SRC`) and keeps fees in its own D1 `referral-dashboard`, keyed by the portfolio row id.
 
 ## Progress log
-- 2026-12-18, done: Built `referral-dashboard/` (Worker + passcode gate + autosaving referral % + embossed dark UI); tested locally at 1440 and 390. Created D1 `referral-dashboard`. In progress: first Cloudflare deploy (needs a session with the Cloudflare token) and the owner's passcode.
+- 2026-12-18, done: Built `referral-dashboard/` (Worker + passcode gate + autosaving referral % + embossed dark UI); tested locally at 1440 and 390. Created D1 `referral-dashboard`.
+- 2026-12-18, done: Deployed to https://referral-dashboard.nameless2080.workers.dev with the owner's passcode set as a Worker secret; checked live (gate, wrong passcode, autosave persists, clearing works). Deploy from the Default cloud environment, which now has a Cloudflare token for api.cloudflare.com: `cd referral-dashboard && CLOUDFLARE_API_TOKEN=dummy CLOUDFLARE_ACCOUNT_ID=<id> npx wrangler deploy`.
 - 2026-12-02, done: Added `ui-ux-pro-max` skill (from nextlevelbuilder/ui-ux-pro-max-skill). Its search script is not yet approved to run.
 - 2026-12-02, done: Added seven design skills under `skills/` (frontend-design, vercel-react-best-practices, vercel-composition-patterns, web-design-guidelines, design-taste-frontend, emil-design-eng, impeccable) with an on-demand index above. Not added: UI/UX Pro Max (no link given yet).
 - 2026-12-02, done: Repo attached to Claude web session; created this CLAUDE.md to track progress.
 
 ## Next up
-- Deploy `referral-dashboard` and set `REFERRAL_PASSCODE`.
+- Waiting on the owner's feedback on the live dashboard.

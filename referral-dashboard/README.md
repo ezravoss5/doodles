@@ -1,6 +1,6 @@
 # Referral fee dashboard
 
-Tracks the referral fee % we charge each merchant. One Cloudflare Worker (`referral-dashboard`) behind a team passcode.
+Tracks the referral fee % we charge each merchant. Live: https://referral-dashboard.nameless2080.workers.dev One Cloudflare Worker (`referral-dashboard`) behind a team passcode.
 
 - **Company name, site, connected sites**: read live from site-forge's portfolio dashboard D1 database
   (`portfolio-dashboard`, binding `SRC`). This worker only runs `SELECT` on it. Edit those fields in the
@@ -14,12 +14,12 @@ Tracks the referral fee % we charge each merchant. One Cloudflare Worker (`refer
 
 ## Deploy
 
-Needs a session whose network can reach `api.cloudflare.com` with the Cloudflare token (the `site-forge` cloud
-environment has it; the Default one does not).
+Run from the Default cloud environment: it allows `api.cloudflare.com` and injects the Cloudflare token, so pass
+a dummy token (look the account id up with `curl https://api.cloudflare.com/client/v4/accounts`).
 
 ```sh
 cd referral-dashboard
-npx wrangler deploy                      # keep_vars is on, so the passcode survives redeploys
+CLOUDFLARE_API_TOKEN=dummy CLOUDFLARE_ACCOUNT_ID=<id> npx wrangler deploy   # keep_vars is on, so the passcode survives redeploys
 npx wrangler secret put REFERRAL_PASSCODE   # first deploy only, or to change it
 ```
 
