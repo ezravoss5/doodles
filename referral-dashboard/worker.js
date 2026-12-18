@@ -85,7 +85,7 @@ async function listRows(env) {
   ]);
   const byId = new Map(fees.results.map((f) => [f.id, f]));
   return src.results
-    .filter((r) => (r.m || r.c || r.d || r.cs)) // skip blank rows
+    .filter((r) => (r.cs || "").trim() !== "") // owner, 2026-12-18: only merchants with connected sites
     .map((r) => {
       const f = byId.get(r.id);
       return {

@@ -4,7 +4,7 @@ Tracks the referral fee % we charge each merchant. Live: https://referral-dashbo
 
 - **Company name, site, connected sites**: read live from site-forge's portfolio dashboard D1 database
   (`portfolio-dashboard`, binding `SRC`). This worker only runs `SELECT` on it. Edit those fields in the
-  portfolio dashboard, not here.
+  portfolio dashboard, not here. Only merchants with at least one connected site are shown.
 - **Referral %**: typed in by the team, saved on its own about half a second after typing stops (and on blur or
   Enter). Stored in this dashboard's own D1 database (`referral-dashboard`, binding `DB`, table `fees`, keyed by the
   portfolio row id). Values are 0 to 100 with up to 2 decimals; clearing the box clears the fee. No edit locking:

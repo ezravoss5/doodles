@@ -13,6 +13,7 @@ Working notes for Claude. Read this at the start of every session in this repo, 
   company name, site, connected sites. **site-forge is read-only for this project: never commit dashboard code
   there, and never write to its database.** All dashboard code is committed here, in `doodles`.
 - Columns: company name, site, connected sites (from site-forge), referrer (a name, typed in by the team; added 2026-12-18), referral % (typed in by the team).
+- Rows: only merchants that have connected sites (owner, 2026-12-18). No Live/All toggle.
 - Referrer and referral % save on their own as soon as it is typed. No Save button. No edit locking.
 - The whole site sits behind a team passcode (`REFERRAL_PASSCODE`).
 - Hosting: Cloudflare Worker `referral-dashboard` + D1 `referral-dashboard`. Never Netlify.
@@ -52,6 +53,7 @@ Defaults by task:
 - 2026-12-18: Referral dashboard reads site-forge's live D1 `portfolio-dashboard` (read-only binding `SRC`) and keeps fees in its own D1 `referral-dashboard`, keyed by the portfolio row id.
 
 ## Progress log
+- 2026-12-18, done: Owner decided to show only merchants with connected sites; removed the Live/Connected/All toggle (filter is in worker.js). Deployed.
 - 2026-12-18, done: Added a "Connected" filter (Live / Connected / All): shows only merchants with connected sites. Deployed.
 - 2026-12-18, done: Sort arrows on every column header (muted up/down when idle, teal single arrow on the active sort). Deployed.
 - 2026-12-18, done: Added a Referrer column (free-text name, autosaves, searchable, sortable); stored in `fees.referrer`. Deployed and checked live.
