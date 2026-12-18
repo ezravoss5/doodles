@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Referral fees</title>
+<title>Processing admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Saira+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
@@ -27,7 +27,7 @@
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--base);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 64px}
+.wrap{max-width:1400px;margin:0 auto;padding:28px 24px 64px}
 a{color:var(--teal);text-decoration:none}
 a:hover{text-decoration:underline}
 :focus-visible{outline:2px solid var(--orange);outline-offset:2px}
@@ -53,9 +53,10 @@ h1{font:600 34px/1.1 var(--head);margin:0;letter-spacing:.01em}
 .fill{height:100%;width:0;border-radius:6px;background:var(--teal);transition:width .5s cubic-bezier(.2,.7,.2,1)}
 
 /* Table */
-.panel{border-radius:22px;box-shadow:var(--raise);overflow:hidden}
+.panel{border-radius:22px;box-shadow:var(--raise);overflow-x:auto}
+@media (min-width:761px){table{min-width:1180px}}
 table{width:100%;border-collapse:collapse}
-thead th{text-align:left;padding:18px 20px 14px;font:500 14px var(--head);letter-spacing:.03em;color:var(--mute);border-bottom:2px solid var(--groove)}
+thead th{text-align:left;padding:18px 12px 14px;vertical-align:bottom;white-space:nowrap;font:500 14px var(--head);letter-spacing:.03em;color:var(--mute);border-bottom:2px solid var(--groove)}
 th button{all:unset;cursor:pointer;display:inline-flex;gap:8px;align-items:center;min-height:32px}
 th button:focus-visible{outline:2px solid var(--orange);outline-offset:3px;border-radius:4px}
 th button::after{content:"";width:10px;height:14px;background:currentColor;opacity:.55;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M5 0l4 5H1zM5 14l4-5H1z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M5 0l4 5H1zM5 14l4-5H1z'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -65,34 +66,45 @@ th button[data-dir]{color:var(--ink)}
 th button[data-dir]::after{opacity:1;background:var(--teal)}
 th button[data-dir="-1"]::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M5 9.5l4-5H1z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M5 9.5l4-5H1z'/%3E%3C/svg%3E")}
 th button[data-dir="1"]::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M5 4.5l4 5H1z'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M5 4.5l4 5H1z'/%3E%3C/svg%3E")}
-tbody td{padding:14px 20px;border-bottom:1px solid var(--groove);vertical-align:middle}
+tbody td{padding:14px 12px;border-bottom:1px solid var(--groove);vertical-align:middle}
 tbody tr:last-child td{border-bottom:0}
 .company{font-weight:600}
 .none{color:var(--slate);font-weight:400;font-style:italic}
 .merchant{display:block;font-weight:500}
-.domain{font-size:14px;word-break:break-all}
+.domain{font-size:14px;white-space:nowrap}
+@media (max-width:760px){.domain{white-space:normal;overflow-wrap:anywhere}}
 .status{display:inline-block;margin-left:8px;font-size:13px;color:var(--orange);font-weight:500}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:14px;box-shadow:var(--raise-sm)}
-col.c-fee{width:190px}
-col.c-ref{width:270px}
+col.c-ref{width:190px}
+col.c-num{width:122px}
+col.c-tot{width:108px}
 .well.text{flex:1 1 auto;width:auto;min-width:0}
 .well.text input{font:500 16px Barlow,system-ui,sans-serif;text-align:left;padding:0 14px}
 
 /* Referral % well: the one place the team types */
 .fee{position:relative;display:flex;align-items:center;gap:12px}
-.well{position:relative;display:flex;align-items:center;width:120px;height:46px;border-radius:12px;box-shadow:var(--inset);transition:box-shadow .2s}
+.well{position:relative;display:flex;align-items:center;width:98px;height:46px;border-radius:12px;box-shadow:var(--inset);transition:box-shadow .2s}
 .well input{width:100%;height:100%;border:0;background:transparent;color:var(--ink);font:600 19px var(--head);font-variant-numeric:tabular-nums;text-align:right;padding:0 32px 0 12px;outline:none;-moz-appearance:textfield}
 .well input::-webkit-outer-spin-button,.well input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .well input::placeholder{color:var(--slate);font-weight:500}
 .well span{position:absolute;right:13px;color:var(--mute);font:500 16px var(--head);pointer-events:none}
 .well:focus-within{box-shadow:var(--inset),0 0 0 2px var(--teal)}
 .fee.err .well{box-shadow:var(--inset),0 0 0 2px var(--orange)}
-.led{width:10px;height:10px;border-radius:50%;background:var(--groove);box-shadow:inset 1px 1px 2px var(--lo),1px 1px 0 var(--hi);flex:none;transition:background .2s,box-shadow .2s}
+.led{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--groove);box-shadow:inset 1px 1px 2px var(--lo),1px 1px 0 var(--hi);flex:none;transition:background .2s,box-shadow .2s}
 .fee.saving .led{background:var(--orange)}
 .fee.saved .led{background:var(--teal);box-shadow:0 0 8px var(--teal)}
 .fee.err .led{background:var(--orange);box-shadow:0 0 8px var(--orange)}
 .msg{font-size:13px;color:var(--mute);min-width:52px}
+.fee .msg{display:none}
+.fee.err .msg{display:inline;min-width:0}
+.total{font:600 20px var(--head);font-variant-numeric:tabular-nums;color:var(--teal)}
+.total small{font:500 15px var(--head);color:var(--mute);margin-left:3px}
+.total.sub{color:var(--ink)}
+.total.empty-t{color:var(--slate);font-weight:500}
+thead th.group{padding:14px 12px 8px;color:var(--ink);border-bottom:1px solid var(--groove);text-align:left}
+thead tr.sub th{padding-top:8px}
+th.grand,td.grand{border-left:2px solid var(--groove);background:rgba(53,194,180,.04)}
 .fee.err .msg{color:var(--orange)}
 .fee .tip{position:absolute;left:0;top:100%;margin-top:6px;font-size:13px;color:var(--orange);white-space:nowrap}
 
@@ -111,13 +123,18 @@ col.c-ref{width:270px}
   .panel{box-shadow:none;overflow:visible}
   table,tbody,tr,td{display:block}
   thead{display:none}
+  table{min-width:0}
   tbody tr{border-radius:18px;box-shadow:var(--raise);padding:16px 18px;margin-bottom:20px}
   tbody td{border:0;padding:6px 0}
   tbody td[data-l]::before{content:attr(data-l);display:block;font:500 13px var(--head);color:var(--mute);letter-spacing:.03em;margin-bottom:2px}
   td.company{font-size:18px;padding-top:0}
+  td.grand{border-left:0;background:none}
   .well{width:140px;height:50px}
   .well.text{width:100%;max-width:none}
   .msg{min-width:0}
+  .fee .msg{display:inline}
+  .led{top:8px;right:8px}
+  .total{font-size:22px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -126,8 +143,8 @@ col.c-ref{width:270px}
 <div class="wrap">
   <header>
     <div>
-      <h1>Referral fees</h1>
-      <p class="sub">Merchants with connected sites, from the site portfolio. Type a referrer or referral % in any row and it saves on its own.</p>
+      <h1>Processing admin</h1>
+      <p class="sub">Referral and processing fees for every merchant with connected sites. Type in any box and it saves on its own. Total fee is referral plus processing.</p>
     </div>
     <form method="post" action="/lock"><button class="lock">Lock</button></form>
   </header>
@@ -145,14 +162,23 @@ col.c-ref{width:270px}
 
   <div class="panel">
     <table>
-      <colgroup><col><col><col><col class="c-ref"><col class="c-fee"></colgroup>
-      <thead><tr>
-        <th scope="col"><button type="button" data-sort="company" title="Sort by company name">Company name</button></th>
-        <th scope="col"><button type="button" data-sort="site" title="Sort by site">Site</button></th>
-        <th scope="col"><button type="button" data-sort="connected" title="Sort by connected sites">Connected sites</button></th>
-        <th scope="col"><button type="button" data-sort="referrer" title="Sort by referrer">Referrer</button></th>
-        <th scope="col"><button type="button" data-sort="pct" title="Sort by referral %">Referral %</button></th>
-      </tr></thead>
+      <colgroup><col><col><col><col class="c-ref"><col class="c-num"><col class="c-num"><col class="c-num"><col class="c-tot"><col class="c-tot"></colgroup>
+      <thead>
+        <tr>
+          <th scope="col" rowspan="2"><button type="button" data-sort="company" title="Sort by company name">Company name</button></th>
+          <th scope="col" rowspan="2"><button type="button" data-sort="site" title="Sort by site">Site</button></th>
+          <th scope="col" rowspan="2"><button type="button" data-sort="connected" title="Sort by connected sites">Connected sites</button></th>
+          <th scope="col" rowspan="2"><button type="button" data-sort="referrer" title="Sort by referrer">Referrer</button></th>
+          <th scope="col" rowspan="2"><button type="button" data-sort="pct" title="Sort by referral %">Referral %</button></th>
+          <th scope="colgroup" colspan="3" class="group">Processing fee %</th>
+          <th scope="col" rowspan="2" class="grand"><button type="button" data-sort="all_total" title="Sort by total fee % (referral + processing)">Total fee %</button></th>
+        </tr>
+        <tr class="sub">
+          <th scope="col"><button type="button" data-sort="proc_std" title="Sort by standard processing %">Standard</button></th>
+          <th scope="col"><button type="button" data-sort="proc_other" title="Sort by other processing %">Other</button></th>
+          <th scope="col"><button type="button" data-sort="proc_total" title="Sort by processing total %">Total</button></th>
+        </tr>
+      </thead>
       <tbody id="rows"></tbody>
     </table>
   </div>
@@ -178,8 +204,8 @@ col.c-ref{width:270px}
       return (r.company+" "+r.merchant+" "+r.site+" "+r.connected+" "+(r.referrer||"")).toLowerCase().indexOf(q)>-1;
     }).sort(function(a,b){
       if(!SORT) return 0;
-      if(SORT==="pct"){
-        var x=a.pct===""?null:+a.pct, y=b.pct===""?null:+b.pct;
+      if(NUM[SORT]){
+        var x=numOf(a,SORT), y=numOf(b,SORT);
         if(x===null&&y===null) return 0; if(x===null) return 1; if(y===null) return -1;
         return (x-y)*DIR;
       }
@@ -194,7 +220,7 @@ col.c-ref{width:270px}
     var set=pool.filter(function(r){return r.pct!==""});
     var avg=set.length?set.reduce(function(s,r){return s+(+r.pct)},0)/set.length:0;
     var label="merchants";
-    document.getElementById("gtext").innerHTML="<b>"+set.length+"</b> of <b>"+pool.length+"</b> "+label+" have a fee"+(set.length?". Average <b>"+(Math.round(avg*100)/100)+"%</b>":"");
+    document.getElementById("gtext").innerHTML="<b>"+set.length+"</b> of <b>"+pool.length+"</b> "+label+" have a referral %"+(set.length?". Average <b>"+(Math.round(avg*100)/100)+"%</b>":"");
     document.getElementById("gfill").style.width=(pool.length?set.length/pool.length*100:0)+"%";
   }
 
@@ -203,7 +229,7 @@ col.c-ref{width:270px}
     tbody.textContent="";
     if(!rows.length){
       var tr=el("tr"),td=el("td","empty",Q?"No merchants match \u201c"+Q+"\u201d. Try a company or domain name.":"No merchants have connected sites yet. Add them in the site portfolio dashboard.");
-      td.colSpan=5;tr.appendChild(td);tbody.appendChild(tr);gauge();return;
+      td.colSpan=9;tr.appendChild(td);tbody.appendChild(tr);gauge();return;
     }
     rows.forEach(function(r){
       var tr=el("tr");
@@ -229,27 +255,62 @@ col.c-ref{width:270px}
       rinp.type="text";rinp.placeholder="Add a name";rinp.autocomplete="off";rinp.maxLength=120;
       rinp.value=pending[r.id+":referrer"]!=null?pending[r.id+":referrer"]:(r.referrer||"");
       rinp.setAttribute("aria-label","Referrer for "+(r.company||r.merchant||r.site));
-      rwell.appendChild(rinp);rbox.appendChild(rwell);rbox.appendChild(el("span","led"));rbox.appendChild(rmsg);
+      rwell.appendChild(rinp);rwell.appendChild(el("span","led"));rbox.appendChild(rwell);rbox.appendChild(rmsg);
       wire(r,"referrer",rinp,rbox,rmsg);
       rf.appendChild(rbox);tr.appendChild(rf);
 
-      var f=el("td");f.dataset.l="Referral %";
-      var box=el("div","fee"), well=el("label","well"), inp=el("input"), msg=el("span","msg");
-      inp.type="text";inp.inputMode="decimal";inp.placeholder="\u2013";inp.autocomplete="off";
-      inp.value=pending[r.id+":pct"]!=null?pending[r.id+":pct"]:r.pct;
-      inp.setAttribute("aria-label","Referral % for "+(r.company||r.merchant||r.site));
-      well.appendChild(inp);well.appendChild(el("span",null,"%"));
-      box.appendChild(well);box.appendChild(el("span","led"));box.appendChild(msg);
-      wire(r,"pct",inp,box,msg);
-      f.appendChild(box);tr.appendChild(f);
+      numCell(tr,r,"pct","Referral %");
+      numCell(tr,r,"proc_std","Standard processing %");
+      numCell(tr,r,"proc_other","Other processing %");
+      var t=el("td");t.dataset.l="Processing total %";
+      var tv=el("span","total sub");r._total=tv;t.appendChild(tv);tr.appendChild(t);
+      var g=el("td","grand");g.dataset.l="Total fee %";
+      var gv=el("span","total");r._grand=gv;g.appendChild(gv);tr.appendChild(g);
+      showTotal(r);
       tbody.appendChild(tr);
     });
     gauge();
   }
 
-  function valid(v){v=v.trim().replace(/%$/,"").trim();if(v==="")return "";if(!/^\d{1,3}(\.\d{1,2})?$/.test(v))return null;var n=+v;return n>100?null:String(n)}
+  var NUM={pct:1,proc_std:1,proc_other:1,proc_total:1,all_total:1};
 
-  function setState(box,msg,state,text){box.className="fee"+(state?" "+state:"");msg.textContent=text||""}
+  // Number from a saved or in-progress value; null when empty or invalid.
+  function cur(r,k){var p=pending[r.id+":"+k];var v=p!=null?valid(p):r[k];return v===""||v==null?null:+v}
+  function sum(vals){var any=false,t=0;vals.forEach(function(v){if(v!==null){any=true;t+=v}});return any?t:null}
+  function saved(r,k){var v=r[k];return v===""||v==null?null:+v}
+  function numOf(r,k){
+    if(k==="proc_total") return sum([saved(r,"proc_std"),saved(r,"proc_other")]);
+    if(k==="all_total") return sum([saved(r,"pct"),saved(r,"proc_std"),saved(r,"proc_other")]);
+    return saved(r,k);
+  }
+  function fmt(n){return String(Math.round(n*1000)/1000)}
+  function paint(node,v,cls){
+    node.textContent="";
+    if(v===null){node.className=cls+" empty-t";node.textContent="\u2013";return}
+    node.className=cls;node.textContent=fmt(v);node.appendChild(el("small",null,"%"));
+  }
+  function showTotal(r){
+    if(!r._total)return;
+    paint(r._total,sum([cur(r,"proc_std"),cur(r,"proc_other")]),"total sub");
+    paint(r._grand,sum([cur(r,"pct"),cur(r,"proc_std"),cur(r,"proc_other")]),"total");
+  }
+
+  function numCell(tr,r,field,label){
+    var f=el("td");f.dataset.l=label;
+    var box=el("div","fee num"), well=el("label","well"), inp=el("input"), msg=el("span","msg");
+    inp.type="text";inp.inputMode="decimal";inp.placeholder="\u2013";inp.autocomplete="off";
+    inp.value=pending[r.id+":"+field]!=null?pending[r.id+":"+field]:(r[field]||"");
+    inp.setAttribute("aria-label",label+" for "+(r.company||r.merchant||r.site));
+    well.appendChild(inp);well.appendChild(el("span",null,"%"));well.appendChild(el("span","led"));
+    box.appendChild(well);box.appendChild(msg);
+    wire(r,field,inp,box,msg);
+    inp.addEventListener("input",function(){showTotal(r)});
+    f.appendChild(box);tr.appendChild(f);
+  }
+
+  function valid(v){v=v.trim().replace(/%$/,"").trim();if(v==="")return "";if(!/^\d{1,3}(\.\d{1,3})?$/.test(v))return null;var n=+v;return n>100?null:String(n)}
+
+  function setState(box,msg,state,text){box.classList.remove("saving","saved","err");if(state)box.classList.add(state);msg.textContent=text||"";box.title=text||""}
 
   function wire(r,field,inp,box,msg){
     inp.addEventListener("input",function(){queue(r,field,inp,box,msg,600)});
@@ -257,7 +318,7 @@ col.c-ref{width:270px}
     inp.addEventListener("keydown",function(e){if(e.key==="Enter"){inp.blur()}});
   }
 
-  function clean(field,v){return field==="pct"?valid(v):v.replace(/\s+/g," ").trim()}
+  function clean(field,v){return field==="referrer"?v.replace(/\s+/g," ").trim():valid(v)}
 
   function queue(r,field,inp,box,msg,delay){
     var k=r.id+":"+field;
@@ -281,13 +342,13 @@ col.c-ref{width:270px}
         r[field]=d[field];r.updated=d.updated;
         if(pending[k]===inp.value) delete pending[k];
         if(document.activeElement!==inp && clean(field,inp.value)===d[field]) inp.value=d[field];
-        setState(box,msg,"saved","Saved");gauge();
+        setState(box,msg,"saved","Saved");gauge();showTotal(r);
         setTimeout(function(){if(box.classList.contains("saved"))setState(box,msg,"","")},2200);
       })
       .catch(function(e){
         if(e.message==="locked")return;
         setState(box,msg,"err","Retry");
-        toast("Couldn't save the "+(field==="pct"?"fee":"referrer")+" for "+(r.company||r.merchant)+". "+(e.message==="Failed to fetch"?"Check your connection; it will retry when you edit again.":e.message));
+        toast("Couldn't save the "+({pct:"referral %",referrer:"referrer",proc_std:"standard processing %",proc_other:"other processing %"}[field])+" for "+(r.company||r.merchant)+". "+(e.message==="Failed to fetch"?"Check your connection; it will retry when you edit again.":e.message));
       });
   }
 

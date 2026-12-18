@@ -8,11 +8,11 @@ Working notes for Claude. Read this at the start of every session in this repo, 
 - Main project: the **referral fee dashboard** in `referral-dashboard/` (see "Referral dashboard rules" below).
 
 ## Referral dashboard rules (owner, 2026-12-18) — binding
-- Purpose: track the referral fee % we charge each merchant.
+- Purpose: track the referral fee % and processing fees we charge each merchant. Page title: "Processing admin" (owner, 2026-12-18); Worker name and URL unchanged.
 - Merchant data comes from `ezravoss5/site-forge` (its portfolio dashboard D1 database `portfolio-dashboard`):
   company name, site, connected sites. **site-forge is read-only for this project: never commit dashboard code
   there, and never write to its database.** All dashboard code is committed here, in `doodles`.
-- Columns: company name, site, connected sites (from site-forge), referrer (a name, typed in by the team; added 2026-12-18), referral % (typed in by the team).
+- Columns: company name, site, connected sites (from site-forge), referrer (a name, typed in by the team; added 2026-12-18), referral % (typed in by the team), processing fee % standard + other (typed), processing total (standard + other, computed), total fee % (referral + processing, computed, far right).
 - Rows: only merchants that have connected sites (owner, 2026-12-18). No Live/All toggle.
 - Referrer and referral % save on their own as soon as it is typed. No Save button. No edit locking.
 - The whole site sits behind a team passcode (`REFERRAL_PASSCODE`).
@@ -53,6 +53,7 @@ Defaults by task:
 - 2026-12-18: Referral dashboard reads site-forge's live D1 `portfolio-dashboard` (read-only binding `SRC`) and keeps fees in its own D1 `referral-dashboard`, keyed by the portfolio row id.
 
 ## Progress log
+- 2026-12-18, done: Added processing fee columns (Standard, Other, computed Total under a "Processing fee %" group header) and a far-right Total fee % (referral + processing). Renamed the page to "Processing admin". Stored in `fees.proc_std` / `fees.proc_other`. Deployed and checked live.
 - 2026-12-18, done: Owner decided to show only merchants with connected sites; removed the Live/Connected/All toggle (filter is in worker.js). Deployed.
 - 2026-12-18, done: Added a "Connected" filter (Live / Connected / All): shows only merchants with connected sites. Deployed.
 - 2026-12-18, done: Sort arrows on every column header (muted up/down when idle, teal single arrow on the active sort). Deployed.

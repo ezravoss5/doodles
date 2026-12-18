@@ -48,7 +48,7 @@ async function authed(req, env) {
 }
 
 function gatePage(msg = "") {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Referral fees</title>
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Processing admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Saira+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -65,7 +65,7 @@ button{margin-top:18px;width:100%;height:52px;border:0;border-radius:14px;font:6
 button:active{box-shadow:inset 3px 3px 8px rgba(0,0,0,.35)}
 button:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
 </style></head><body>
-<form method="post" action="/unlock"><h1>Referral fees</h1><p>Enter the team passcode to open the dashboard.</p>${msg ? `<p class="e" role="alert">${msg}</p>` : ""}<input type="password" name="passcode" autocomplete="current-password" placeholder="Passcode" aria-label="Passcode" required autofocus><button>Open dashboard</button></form></body></html>`;
+<form method="post" action="/unlock"><h1>Processing admin</h1><p>Enter the team passcode to open the dashboard.</p>${msg ? `<p class="e" role="alert">${msg}</p>` : ""}<input type="password" name="passcode" autocomplete="current-password" placeholder="Passcode" aria-label="Passcode" required autofocus><button>Open dashboard</button></form></body></html>`;
 }
 
 let tableReady = false;
@@ -73,7 +73,9 @@ async function ensureTable(env) {
   if (tableReady) return;
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS fees (id TEXT PRIMARY KEY, pct TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL DEFAULT '', referrer TEXT NOT NULL DEFAULT '')").run();
   const cols = (await env.DB.prepare("PRAGMA table_info(fees)").all()).results.map((c) => c.name);
-  if (!cols.includes("referrer")) await env.DB.prepare("ALTER TABLE fees ADD COLUMN referrer TEXT NOT NULL DEFAULT ''").run();
+  for (const c of ["referrer", "proc_std", "proc_other"]) {
+    if (!cols.includes(c)) await env.DB.prepare(`ALTER TABLE fees ADD COLUMN ${c} TEXT NOT NULL DEFAULT ''`).run();
+  }
   tableReady = true;
 }
 
@@ -81,7 +83,7 @@ async function listRows(env) {
   await ensureTable(env);
   const [src, fees] = await Promise.all([
     env.SRC.prepare("SELECT id, o, m, c, d, cs, s FROM rows ORDER BY o").all(),
-    env.DB.prepare("SELECT id, pct, referrer, updated_at FROM fees").all(),
+    env.DB.prepare("SELECT id, pct, referrer, proc_std, proc_other, updated_at FROM fees").all(),
   ]);
   const byId = new Map(fees.results.map((f) => [f.id, f]));
   return src.results
@@ -97,16 +99,18 @@ async function listRows(env) {
         status: r.s || "",
         pct: f ? f.pct : "",
         referrer: f ? f.referrer || "" : "",
+        proc_std: f ? f.proc_std || "" : "",
+        proc_other: f ? f.proc_other || "" : "",
         updated: f ? f.updated_at : "",
       };
     });
 }
 
-// "" clears the fee. Otherwise a number from 0 to 100 with at most 2 decimals.
+// "" clears the value. Otherwise a number from 0 to 100 with at most 3 decimals.
 function cleanPct(v) {
   const s = String(v ?? "").trim().replace(/%$/, "").trim();
   if (s === "") return "";
-  if (!/^\d{1,3}(\.\d{1,2})?$/.test(s)) return null;
+  if (!/^\d{1,3}(\.\d{1,3})?$/.test(s)) return null;
   const n = Number(s);
   if (n < 0 || n > 100) return null;
   return String(n);
@@ -153,10 +157,11 @@ export default {
         try { body = await req.json(); } catch {}
         // Each field is optional; only the ones sent are changed.
         const sets = {};
-        if ("pct" in body) {
-          const pct = cleanPct(body.pct);
-          if (pct === null) return json({ error: "Enter a number from 0 to 100, up to 2 decimals." }, 400);
-          sets.pct = pct;
+        for (const k of ["pct", "proc_std", "proc_other"]) {
+          if (!(k in body)) continue;
+          const v = cleanPct(body[k]);
+          if (v === null) return json({ error: "Enter a number from 0 to 100, up to 3 decimals." }, 400);
+          sets[k] = v;
         }
         if ("referrer" in body) {
           sets.referrer = String(body.referrer ?? "").replace(/\s+/g, " ").trim().slice(0, 120);
@@ -167,11 +172,11 @@ export default {
         await ensureTable(env);
         const now = new Date().toISOString();
         await env.DB.prepare("INSERT OR IGNORE INTO fees (id) VALUES (?)").bind(m[1]).run();
-        const keys = Object.keys(sets); // only "pct" / "referrer", never user-supplied names
+        const keys = Object.keys(sets); // only fixed names from above, never user-supplied
         await env.DB.prepare(`UPDATE fees SET ${keys.map((k) => `${k}=?`).join(", ")}, updated_at=? WHERE id=?`)
           .bind(...keys.map((k) => sets[k]), now, m[1]).run();
-        const row = await env.DB.prepare("SELECT pct, referrer FROM fees WHERE id=?").bind(m[1]).first();
-        return json({ id: m[1], pct: row.pct, referrer: row.referrer, updated: now });
+        const row = await env.DB.prepare("SELECT pct, referrer, proc_std, proc_other FROM fees WHERE id=?").bind(m[1]).first();
+        return json({ id: m[1], ...row, updated: now });
       }
 
       return json({ error: "not found" }, 404);
