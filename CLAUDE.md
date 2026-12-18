@@ -12,8 +12,8 @@ Working notes for Claude. Read this at the start of every session in this repo, 
 - Merchant data comes from `ezravoss5/site-forge` (its portfolio dashboard D1 database `portfolio-dashboard`):
   company name, site, connected sites. **site-forge is read-only for this project: never commit dashboard code
   there, and never write to its database.** All dashboard code is committed here, in `doodles`.
-- Columns: company name, site, connected sites (from site-forge), referral % (typed in by the team).
-- Referral % saves on its own as soon as it is typed. No Save button. No edit locking.
+- Columns: company name, site, connected sites (from site-forge), referrer (a name, typed in by the team; added 2026-12-18), referral % (typed in by the team).
+- Referrer and referral % save on their own as soon as it is typed. No Save button. No edit locking.
 - The whole site sits behind a team passcode (`REFERRAL_PASSCODE`).
 - Hosting: Cloudflare Worker `referral-dashboard` + D1 `referral-dashboard`. Never Netlify.
 - Look: embossed / neumorphic, darker masculine base (charcoal, slate, gunmetal), teal and orange accents.
@@ -52,6 +52,7 @@ Defaults by task:
 - 2026-12-18: Referral dashboard reads site-forge's live D1 `portfolio-dashboard` (read-only binding `SRC`) and keeps fees in its own D1 `referral-dashboard`, keyed by the portfolio row id.
 
 ## Progress log
+- 2026-12-18, done: Added a Referrer column (free-text name, autosaves, searchable, sortable); stored in `fees.referrer`. Deployed and checked live.
 - 2026-12-18, done: Built `referral-dashboard/` (Worker + passcode gate + autosaving referral % + embossed dark UI); tested locally at 1440 and 390. Created D1 `referral-dashboard`.
 - 2026-12-18, done: Deployed to https://referral-dashboard.nameless2080.workers.dev with the owner's passcode set as a Worker secret; checked live (gate, wrong passcode, autosave persists, clearing works). Deploy from the Default cloud environment, which now has a Cloudflare token for api.cloudflare.com: `cd referral-dashboard && CLOUDFLARE_API_TOKEN=dummy CLOUDFLARE_ACCOUNT_ID=<id> npx wrangler deploy`.
 - 2026-12-02, done: Added `ui-ux-pro-max` skill (from nextlevelbuilder/ui-ux-pro-max-skill). Its search script is not yet approved to run.

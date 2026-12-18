@@ -9,6 +9,7 @@ Tracks the referral fee % we charge each merchant. Live: https://referral-dashbo
   Enter). Stored in this dashboard's own D1 database (`referral-dashboard`, binding `DB`, table `fees`, keyed by the
   portfolio row id). Values are 0 to 100 with up to 2 decimals; clearing the box clears the fee. No edit locking:
   the last save wins, and the page refreshes from the server every 30 seconds when no one is typing.
+- **Referrer**: a free-text name per merchant, typed in by the team, autosaved the same way (column `fees.referrer`, max 120 characters).
 - **Passcode**: Worker variable `REFERRAL_PASSCODE`. The unlock cookie is an HMAC of the passcode, so changing the
   passcode signs everyone out.
 

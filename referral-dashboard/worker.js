@@ -71,7 +71,9 @@ button:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
 let tableReady = false;
 async function ensureTable(env) {
   if (tableReady) return;
-  await env.DB.prepare("CREATE TABLE IF NOT EXISTS fees (id TEXT PRIMARY KEY, pct TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL DEFAULT '')").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS fees (id TEXT PRIMARY KEY, pct TEXT NOT NULL DEFAULT '', updated_at TEXT NOT NULL DEFAULT '', referrer TEXT NOT NULL DEFAULT '')").run();
+  const cols = (await env.DB.prepare("PRAGMA table_info(fees)").all()).results.map((c) => c.name);
+  if (!cols.includes("referrer")) await env.DB.prepare("ALTER TABLE fees ADD COLUMN referrer TEXT NOT NULL DEFAULT ''").run();
   tableReady = true;
 }
 
@@ -79,7 +81,7 @@ async function listRows(env) {
   await ensureTable(env);
   const [src, fees] = await Promise.all([
     env.SRC.prepare("SELECT id, o, m, c, d, cs, s FROM rows ORDER BY o").all(),
-    env.DB.prepare("SELECT id, pct, updated_at FROM fees").all(),
+    env.DB.prepare("SELECT id, pct, referrer, updated_at FROM fees").all(),
   ]);
   const byId = new Map(fees.results.map((f) => [f.id, f]));
   return src.results
@@ -94,6 +96,7 @@ async function listRows(env) {
         connected: r.cs || "",
         status: r.s || "",
         pct: f ? f.pct : "",
+        referrer: f ? f.referrer || "" : "",
         updated: f ? f.updated_at : "",
       };
     });
@@ -148,15 +151,27 @@ export default {
         if (origin && origin !== url.origin) return json({ error: "bad origin" }, 403);
         let body = {};
         try { body = await req.json(); } catch {}
-        const pct = cleanPct(body.pct);
-        if (pct === null) return json({ error: "Enter a number from 0 to 100, up to 2 decimals." }, 400);
+        // Each field is optional; only the ones sent are changed.
+        const sets = {};
+        if ("pct" in body) {
+          const pct = cleanPct(body.pct);
+          if (pct === null) return json({ error: "Enter a number from 0 to 100, up to 2 decimals." }, 400);
+          sets.pct = pct;
+        }
+        if ("referrer" in body) {
+          sets.referrer = String(body.referrer ?? "").replace(/\s+/g, " ").trim().slice(0, 120);
+        }
+        if (!Object.keys(sets).length) return json({ error: "Nothing to save" }, 400);
         const exists = await env.SRC.prepare("SELECT 1 FROM rows WHERE id=?").bind(m[1]).first();
         if (!exists) return json({ error: "Unknown merchant" }, 404);
         await ensureTable(env);
         const now = new Date().toISOString();
-        await env.DB.prepare("INSERT INTO fees (id, pct, updated_at) VALUES (?1, ?2, ?3) ON CONFLICT(id) DO UPDATE SET pct=?2, updated_at=?3")
-          .bind(m[1], pct, now).run();
-        return json({ id: m[1], pct, updated: now });
+        await env.DB.prepare("INSERT OR IGNORE INTO fees (id) VALUES (?)").bind(m[1]).run();
+        const keys = Object.keys(sets); // only "pct" / "referrer", never user-supplied names
+        await env.DB.prepare(`UPDATE fees SET ${keys.map((k) => `${k}=?`).join(", ")}, updated_at=? WHERE id=?`)
+          .bind(...keys.map((k) => sets[k]), now, m[1]).run();
+        const row = await env.DB.prepare("SELECT pct, referrer FROM fees WHERE id=?").bind(m[1]).first();
+        return json({ id: m[1], pct: row.pct, referrer: row.referrer, updated: now });
       }
 
       return json({ error: "not found" }, 404);

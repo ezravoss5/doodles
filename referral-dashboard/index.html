@@ -74,6 +74,9 @@ tbody tr:last-child td{border-bottom:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:14px;box-shadow:var(--raise-sm)}
 col.c-fee{width:190px}
+col.c-ref{width:270px}
+.well.text{flex:1 1 auto;width:auto;min-width:0}
+.well.text input{font:500 16px Barlow,system-ui,sans-serif;text-align:left;padding:0 14px}
 
 /* Referral % well: the one place the team types */
 .fee{position:relative;display:flex;align-items:center;gap:12px}
@@ -112,6 +115,7 @@ col.c-fee{width:190px}
   tbody td[data-l]::before{content:attr(data-l);display:block;font:500 13px var(--head);color:var(--mute);letter-spacing:.03em;margin-bottom:2px}
   td.company{font-size:18px;padding-top:0}
   .well{width:140px;height:50px}
+  .well.text{width:100%;max-width:none}
   .msg{min-width:0}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -122,7 +126,7 @@ col.c-fee{width:190px}
   <header>
     <div>
       <h1>Referral fees</h1>
-      <p class="sub">Company, site and connected sites come from the site portfolio. Type a referral % in any row and it saves on its own.</p>
+      <p class="sub">Company, site and connected sites come from the site portfolio. Type a referrer or referral % in any row and it saves on its own.</p>
     </div>
     <form method="post" action="/lock"><button class="lock">Lock</button></form>
   </header>
@@ -130,7 +134,7 @@ col.c-fee{width:190px}
   <section class="bar" aria-label="Filters and progress">
     <div class="tools">
       <label class="sr" for="q">Search merchants</label>
-      <input id="q" class="search" type="search" placeholder="Search company, site or connected site" autocomplete="off">
+      <input id="q" class="search" type="search" placeholder="Search company, site or referrer" autocomplete="off">
       <div class="seg" role="group" aria-label="Which sites to show">
         <button type="button" data-f="live" aria-pressed="true">Live</button>
         <button type="button" data-f="all" aria-pressed="false">All</button>
@@ -144,11 +148,12 @@ col.c-fee{width:190px}
 
   <div class="panel">
     <table>
-      <colgroup><col><col><col><col class="c-fee"></colgroup>
+      <colgroup><col><col><col><col class="c-ref"><col class="c-fee"></colgroup>
       <thead><tr>
         <th scope="col"><button type="button" data-sort="company">Company name</button></th>
         <th scope="col"><button type="button" data-sort="site">Site</button></th>
         <th scope="col"><button type="button" data-sort="connected">Connected sites</button></th>
+        <th scope="col"><button type="button" data-sort="referrer">Referrer</button></th>
         <th scope="col"><button type="button" data-sort="pct">Referral %</button></th>
       </tr></thead>
       <tbody id="rows"></tbody>
@@ -174,7 +179,7 @@ col.c-fee{width:190px}
     return ROWS.filter(function(r){
       if(FILTER==="live" && r.status!=="Live") return false;
       if(!q) return true;
-      return (r.company+" "+r.merchant+" "+r.site+" "+r.connected).toLowerCase().indexOf(q)>-1;
+      return (r.company+" "+r.merchant+" "+r.site+" "+r.connected+" "+(r.referrer||"")).toLowerCase().indexOf(q)>-1;
     }).sort(function(a,b){
       if(!SORT) return 0;
       if(SORT==="pct"){
@@ -202,7 +207,7 @@ col.c-fee{width:190px}
     tbody.textContent="";
     if(!rows.length){
       var tr=el("tr"),td=el("td","empty",Q?"No merchants match \u201c"+Q+"\u201d. Try a company or domain name.":"No merchants to show yet.");
-      td.colSpan=4;tr.appendChild(td);tbody.appendChild(tr);gauge();return;
+      td.colSpan=5;tr.appendChild(td);tbody.appendChild(tr);gauge();return;
     }
     rows.forEach(function(r){
       var tr=el("tr");
@@ -223,16 +228,23 @@ col.c-fee{width:190px}
       else cs.appendChild(el("span","none","None"));
       tr.appendChild(cs);
 
+      var rf=el("td");rf.dataset.l="Referrer";
+      var rbox=el("div","fee"), rwell=el("label","well text"), rinp=el("input"), rmsg=el("span","msg");
+      rinp.type="text";rinp.placeholder="Add a name";rinp.autocomplete="off";rinp.maxLength=120;
+      rinp.value=pending[r.id+":referrer"]!=null?pending[r.id+":referrer"]:(r.referrer||"");
+      rinp.setAttribute("aria-label","Referrer for "+(r.company||r.merchant||r.site));
+      rwell.appendChild(rinp);rbox.appendChild(rwell);rbox.appendChild(el("span","led"));rbox.appendChild(rmsg);
+      wire(r,"referrer",rinp,rbox,rmsg);
+      rf.appendChild(rbox);tr.appendChild(rf);
+
       var f=el("td");f.dataset.l="Referral %";
       var box=el("div","fee"), well=el("label","well"), inp=el("input"), msg=el("span","msg");
       inp.type="text";inp.inputMode="decimal";inp.placeholder="\u2013";inp.autocomplete="off";
-      inp.value=pending[r.id]!=null?pending[r.id]:r.pct;
+      inp.value=pending[r.id+":pct"]!=null?pending[r.id+":pct"]:r.pct;
       inp.setAttribute("aria-label","Referral % for "+(r.company||r.merchant||r.site));
       well.appendChild(inp);well.appendChild(el("span",null,"%"));
       box.appendChild(well);box.appendChild(el("span","led"));box.appendChild(msg);
-      inp.addEventListener("input",function(){queue(r,inp,box,msg,600)});
-      inp.addEventListener("blur",function(){if(timers[r.id]){queue(r,inp,box,msg,0)}});
-      inp.addEventListener("keydown",function(e){if(e.key==="Enter"){inp.blur()}});
+      wire(r,"pct",inp,box,msg);
       f.appendChild(box);tr.appendChild(f);
       tbody.appendChild(tr);
     });
@@ -243,33 +255,43 @@ col.c-fee{width:190px}
 
   function setState(box,msg,state,text){box.className="fee"+(state?" "+state:"");msg.textContent=text||""}
 
-  function queue(r,inp,box,msg,delay){
-    clearTimeout(timers[r.id]);
-    pending[r.id]=inp.value;
-    var v=valid(inp.value);
-    if(v===null){setState(box,msg,"err","0 to 100");timers[r.id]=null;return}
-    setState(box,msg,"saving","");
-    timers[r.id]=setTimeout(function(){timers[r.id]=null;save(r,v,inp,box,msg)},delay);
+  function wire(r,field,inp,box,msg){
+    inp.addEventListener("input",function(){queue(r,field,inp,box,msg,600)});
+    inp.addEventListener("blur",function(){if(timers[r.id+":"+field]){queue(r,field,inp,box,msg,0)}});
+    inp.addEventListener("keydown",function(e){if(e.key==="Enter"){inp.blur()}});
   }
 
-  function save(r,v,inp,box,msg){
+  function clean(field,v){return field==="pct"?valid(v):v.replace(/\s+/g," ").trim()}
+
+  function queue(r,field,inp,box,msg,delay){
+    var k=r.id+":"+field;
+    clearTimeout(timers[k]);
+    pending[k]=inp.value;
+    var v=clean(field,inp.value);
+    if(v===null){setState(box,msg,"err","0 to 100");timers[k]=null;return}
+    setState(box,msg,"saving","");
+    timers[k]=setTimeout(function(){timers[k]=null;save(r,field,v,inp,box,msg)},delay);
+  }
+
+  function save(r,field,v,inp,box,msg){
+    var k=r.id+":"+field, body={};body[field]=v;
     setState(box,msg,"saving","Saving");
-    fetch("/api/fees/"+encodeURIComponent(r.id),{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({pct:v}),credentials:"same-origin"})
+    fetch("/api/fees/"+encodeURIComponent(r.id),{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify(body),credentials:"same-origin"})
       .then(function(res){
         if(res.status===401){location.reload();throw new Error("locked")}
         return res.json().then(function(d){if(!res.ok)throw new Error(d.error||"Not saved");return d});
       })
       .then(function(d){
-        r.pct=d.pct;r.updated=d.updated;
-        if(pending[r.id]===inp.value) delete pending[r.id];
-        if(document.activeElement!==inp && valid(inp.value)===d.pct) inp.value=d.pct;
+        r[field]=d[field];r.updated=d.updated;
+        if(pending[k]===inp.value) delete pending[k];
+        if(document.activeElement!==inp && clean(field,inp.value)===d[field]) inp.value=d[field];
         setState(box,msg,"saved","Saved");gauge();
         setTimeout(function(){if(box.classList.contains("saved"))setState(box,msg,"","")},2200);
       })
       .catch(function(e){
         if(e.message==="locked")return;
         setState(box,msg,"err","Retry");
-        toast("Couldn't save the fee for "+(r.company||r.merchant)+". "+(e.message==="Failed to fetch"?"Check your connection; it will retry when you edit again.":e.message));
+        toast("Couldn't save the "+(field==="pct"?"fee":"referrer")+" for "+(r.company||r.merchant)+". "+(e.message==="Failed to fetch"?"Check your connection; it will retry when you edit again.":e.message));
       });
   }
 
