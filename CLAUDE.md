@@ -12,7 +12,7 @@ Working notes for Claude. Read this at the start of every session in this repo, 
 - Merchant data comes from `ezravoss5/site-forge` (its portfolio dashboard D1 database `portfolio-dashboard`):
   company name, site, connected sites. **site-forge is read-only for this project: never commit dashboard code
   there, and never write to its database.** All dashboard code is committed here, in `doodles`.
-- Columns: company name, site, connected sites (from site-forge), referrer (a name, typed in by the team; added 2026-12-18), referral % (typed in by the team), processing fee % standard + other (typed), processing total (standard + other, computed), total fee % (referral + processing, computed, far right).
+- Columns: company name, site, reference sites (site-forge "connected sites", renamed in the UI 2026-12-24), referrer (a name, typed in by the team; added 2026-12-18), referral % (typed in by the team), processing fee % standard + other (typed), processing total (standard + other, computed), total fee % (referral + processing, computed, far right).
 - Rows: only merchants that have connected sites (owner, 2026-12-18). No Live/All toggle.
 - Referrer and referral % save on their own as soon as it is typed. No Save button. Editing is locked by default (owner, 2026-12-18): view with `REFERRAL_PASSCODE`, then "Unlock editing" with `EDIT_PASSCODE` (falls back to the view passcode while unset); unlock lasts 12 hours.
 - The whole site sits behind a team passcode (`REFERRAL_PASSCODE`).
@@ -53,6 +53,7 @@ Defaults by task:
 - 2026-12-18: Referral dashboard reads site-forge's live D1 `portfolio-dashboard` (read-only binding `SRC`) and keeps fees in its own D1 `referral-dashboard`, keyed by the portfolio row id.
 
 ## Progress log
+- 2026-12-24, in progress: Renamed "Connected sites" to "Reference sites" in the UI (sites that may refer clients; data key and site-forge field stay `cs` / connected sites). Not deployed yet: the Cloudflare token in the Default environment is active but can no longer see the account.
 - 2026-12-18, done: Edit lock. Page is view-only until "Unlock editing" (edit passcode, 12h cookie); the API refuses writes without it. Header button renamed "Sign out". Deployed and checked live.
 - 2026-12-18, done: Owner chose a separate edit passcode; set as Worker secret `EDIT_PASSCODE` (checked live: view passcode no longer unlocks editing).
 - 2026-12-18, done: Added processing fee columns (Standard, Other, computed Total under a "Processing fee %" group header) and a far-right Total fee % (referral + processing). Renamed the page to "Processing admin". Stored in `fees.proc_std` / `fees.proc_other`. Deployed and checked live.

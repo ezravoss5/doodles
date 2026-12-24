@@ -166,7 +166,7 @@ dialog input{width:100%;height:52px;border:0;border-radius:14px;padding:0 18px;f
   <header>
     <div>
       <h1>Processing admin</h1>
-      <p class="sub">Referral and processing fees for every merchant with connected sites. Unlock editing, then type in any box and it saves on its own. Total fee is referral plus processing.</p>
+      <p class="sub">Referral and processing fees for every merchant with reference sites, the sites that may refer clients to us. Unlock editing, then type in any box and it saves on its own. Total fee is referral plus processing.</p>
     </div>
     <form method="post" action="/lock"><button class="lock">Sign out</button></form>
   </header>
@@ -174,7 +174,7 @@ dialog input{width:100%;height:52px;border:0;border-radius:14px;padding:0 18px;f
   <section class="bar" aria-label="Search and progress">
     <div class="tools">
       <label class="sr" for="q">Search merchants</label>
-      <input id="q" class="search" type="search" placeholder="Search company, site or referrer" autocomplete="off">
+      <input id="q" class="search" type="search" placeholder="Search company, site, reference site or referrer" autocomplete="off">
       <button type="button" id="editBtn" class="editbtn">Unlock editing</button>
       <span id="mode" class="mode" aria-live="polite">View only</span>
     </div>
@@ -191,7 +191,7 @@ dialog input{width:100%;height:52px;border:0;border-radius:14px;padding:0 18px;f
         <tr>
           <th scope="col" rowspan="2"><button type="button" data-sort="company" title="Sort by company name">Company name</button></th>
           <th scope="col" rowspan="2"><button type="button" data-sort="site" title="Sort by site">Site</button></th>
-          <th scope="col" rowspan="2"><button type="button" data-sort="connected" title="Sort by connected sites">Connected sites</button></th>
+          <th scope="col" rowspan="2"><button type="button" data-sort="connected" title="Sort by reference sites">Reference sites</button></th>
           <th scope="col" rowspan="2"><button type="button" data-sort="referrer" title="Sort by referrer">Referrer</button></th>
           <th scope="col" rowspan="2"><button type="button" data-sort="pct" title="Sort by referral %">Referral %</button></th>
           <th scope="colgroup" colspan="3" class="group">Processing fee %</th>
@@ -206,7 +206,7 @@ dialog input{width:100%;height:52px;border:0;border-radius:14px;padding:0 18px;f
       <tbody id="rows"></tbody>
     </table>
   </div>
-  <p class="foot">A merchant shows up here once it has a connected site in the site portfolio dashboard. Edit company names, sites and connected sites there; changes appear here on the next refresh.</p>
+  <p class="foot">A merchant shows up here once it has a reference site, entered as a connected site in the site portfolio dashboard. Edit company names, sites and reference sites there; changes appear here on the next refresh.</p>
 </div>
 <div class="toast" id="toast" role="status"></div>
 <dialog id="unlock" aria-labelledby="uh">
@@ -261,7 +261,7 @@ dialog input{width:100%;height:52px;border:0;border-radius:14px;padding:0 18px;f
     var rows=visible();
     tbody.textContent="";
     if(!rows.length){
-      var tr=el("tr"),td=el("td","empty",Q?"No merchants match \u201c"+Q+"\u201d. Try a company or domain name.":"No merchants have connected sites yet. Add them in the site portfolio dashboard.");
+      var tr=el("tr"),td=el("td","empty",Q?"No merchants match \u201c"+Q+"\u201d. Try a company or domain name.":"No merchants have reference sites yet. Add them as connected sites in the site portfolio dashboard.");
       td.colSpan=9;tr.appendChild(td);tbody.appendChild(tr);gauge();return;
     }
     rows.forEach(function(r){
@@ -277,7 +277,7 @@ dialog input{width:100%;height:52px;border:0;border-radius:14px;padding:0 18px;f
       if(r.site){var a=el("a","domain",r.site);a.href=href(r.site);a.target="_blank";a.rel="noopener";s.appendChild(a)}
       tr.appendChild(s);
 
-      var cs=el("td");cs.dataset.l="Connected sites";
+      var cs=el("td");cs.dataset.l="Reference sites";
       var items=list(r.connected);
       if(items.length){var w=el("div","chips");items.forEach(function(d){var a=el("a","chip",d);a.href=href(d);a.target="_blank";a.rel="noopener";w.appendChild(a)});cs.appendChild(w)}
       else cs.appendChild(el("span","none","None"));
